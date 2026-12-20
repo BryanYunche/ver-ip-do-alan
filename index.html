@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ver IP do Alan</title>
+  <meta name="description" content="Veja o seu endereço IP público.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌐</text></svg>">
+  <style>
+    :root { color-scheme: light dark; --bg: #f4f6f4; --fg: #16201b; --muted: #55635b; --accent: #0b6b4b; --on-accent: #fff; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #101713; --fg: #eaf1ec; --muted: #9aaba1; --accent: #5fd3a5; --on-accent: #0c1a13; }
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding: 1.5rem; background: var(--bg); color: var(--fg); font-family: system-ui, sans-serif; }
+    h1 { font-size: 1.125rem; font-weight: 650; }
+    main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.25rem; text-align: center; }
+    main p, footer { color: var(--muted); }
+    #ip { font: 700 clamp(1.5rem, 8.5vw, 5rem)/1.15 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+    button { min-height: 2.75rem; padding: 0 1.5rem; border: 0; border-radius: .5rem; background: var(--accent); color: var(--on-accent); font: 600 1rem system-ui, sans-serif; cursor: pointer; }
+    button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+    footer { font-size: .875rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <header><h1>Ver IP do Alan</h1></header>
+  <main>
+    <p>Seu endereço IP é</p>
+    <output id="ip">Carregando…</output>
+    <button id="action" type="button" hidden>Copiar IP</button>
+  </main>
+  <footer>Este site não armazena o seu IP.</footer>
+  <script>
+    const output = document.getElementById('ip');
+    const button = document.getElementById('action');
+    let ip = null;
+
+    async function load() {
+      button.hidden = true;
+      output.textContent = 'Carregando…';
+      try {
+        const res = await fetch('/api/ip', { cache: 'no-store' });
+        if (!res.ok) throw new Error(res.status);
+        ({ ip } = await res.json());
+        output.textContent = ip;
+        button.textContent = 'Copiar IP';
+      } catch {
+        ip = null;
+        output.textContent = 'Não foi possível ver o IP';
+        button.textContent = 'Tentar de novo';
+      }
+      button.hidden = false;
+    }
+
+    button.addEventListener('click', async () => {
+      if (!ip) return load();
+      try {
+        await navigator.clipboard.writeText(ip);
+        button.textContent = 'Copiado';
+      } catch {
+        button.textContent = 'Não foi possível copiar';
+      }
+      setTimeout(() => { button.textContent = 'Copiar IP'; }, 2000);
+    });
+
+    load();
+  </script>
+</body>
+</html>
